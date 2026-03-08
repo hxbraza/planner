@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M.Ed Scholar Planner</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F5F0EB;
+  --deep: #12082A;
+  --card: #FFFFFF;
+  --border: #E8E1F5;
+  --muted: #7A6B8A;
+  --bpsc:   #E65100;
+  --net:    #1565C0;
+  --diss:   #2E7D32;
+  --sem:    #6A1B9A;
+  --assign: #AD1457;
+  --gold: #F4B942;
+  --shadow: 0 2px 16px rgba(18,8,42,0.07);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--deep); min-height:100vh; }
+.hdr { background:var(--deep); height:60px; padding:0 1.5rem; display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:200; box-shadow:0 2px 24px rgba(18,8,42,.35); }
+.logo { font-family:'Playfair Display',serif; color:#fff; font-size:1.25rem; font-weight:700; }
+.logo em { color:var(--gold); font-style:normal; }
+.hdr-date { color:rgba(255,255,255,.55); font-size:.78rem; letter-spacing:.06em; }
+.nav { background:var(--deep); border-top:1px solid rgba(255,255,255,.07); display:flex; overflow-x:auto; }
+.nav::-webkit-scrollbar { display:none; }
+.nav-btn { flex:1; min-width:90px; padding:.65rem .5rem; border:none; background:transparent; color:rgba(255,255,255,.45); font-family:'DM Sans',sans-serif; font-size:.78rem; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; transition:all .2s; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+.nav-btn.active { color:#fff; }
+.nav-btn.active.c-bpsc   { border-color:var(--bpsc);  color:var(--bpsc);  }
+.nav-btn.active.c-net    { border-color:var(--net);   color:var(--net);   }
+.nav-btn.active.c-diss   { border-color:var(--diss);  color:var(--diss);  }
+.nav-btn.active.c-sem    { border-color:var(--sem);   color:var(--sem);   }
+.nav-btn.active.c-assign { border-color:var(--assign);color:var(--assign);}
+.nav-btn.active.c-dash   { border-color:var(--gold);  color:var(--gold);  }
+.nav-btn.active.c-sched  { border-color:#fff;         color:#fff;         }
+.panel { display:none; }
+.panel.active { display:block; animation:fadeUp .25s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+.wrap { max-width:1100px; margin:0 auto; padding:1.75rem 1.25rem; }
+.sec-head { margin-bottom:1.5rem; }
+.sec-head h2 { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; line-height:1.2; }
+.sec-head p  { color:var(--muted); font-size:.88rem; margin-top:.25rem; }
+.countdown-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:.9rem; margin-bottom:1.75rem; }
+.cd-card { border-radius:14px; padding:1.1rem 1.25rem; color:#fff; position:relative; overflow:hidden; box-shadow:var(--shadow); }
+.cd-card::after { content:''; position:absolute; right:-18px; bottom:-18px; width:70px; height:70px; border-radius:50%; background:rgba(255,255,255,.1); }
+.cd-bpsc   { background:linear-gradient(135deg,var(--bpsc),#FF8F00); }
+.cd-net    { background:linear-gradient(135deg,var(--net),#1976D2); }
+.cd-diss   { background:linear-gradient(135deg,var(--diss),#388E3C); }
+.cd-sem    { background:linear-gradient(135deg,var(--sem),#8E24AA); }
+.cd-assign { background:linear-gradient(135deg,var(--assign),#E91E63); }
+.cd-label  { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em; opacity:.8; }
+.cd-days   { font-family:'Playfair Display',serif; font-size:2.6rem; font-weight:900; line-height:1; margin:.15rem 0; }
+.cd-sub    { font-size:.72rem; opacity:.75; }
+.goal-row  { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:.9rem; margin-bottom:1.75rem; }
+.goal-card { background:var(--card); border-radius:14px; padding:1rem 1.2rem; border:1.5px solid var(--border); box-shadow:var(--shadow); }
+.g-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:.6rem; }
+.g-name { font-size:.8rem; font-weight:700; }
+.g-pct  { font-family:'Playfair Display',serif; font-size:1.4rem; font-weight:700; }
+.g-bar  { height:6px; background:var(--border); border-radius:3px; overflow:hidden; }
+.g-fill { height:100%; border-radius:3px; transition:width .5s ease; }
+.g-sub  { font-size:.72rem; color:var(--muted); margin-top:.4rem; }
+.g-bpsc   .g-pct { color:var(--bpsc); } .g-bpsc   .g-fill { background:var(--bpsc);   }
+.g-net    .g-pct { color:var(--net);  } .g-net    .g-fill { background:var(--net);    }
+.g-diss   .g-pct { color:var(--diss); } .g-diss   .g-fill { background:var(--diss);   }
+.g-sem    .g-pct { color:var(--sem);  } .g-sem    .g-fill { background:var(--sem);    }
+.g-assign .g-pct { color:var(--assign);} .g-assign .g-fill { background:var(--assign); }
+.card { background:var(--card); border-radius:16px; border:1.5px solid var(--border); box-shadow:var(--shadow); overflow:hidden; }
+.card-hd { padding:1rem 1.25rem; border-bottom:1.5px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-hd h3 { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; }
+.card-bd { padding:1.1rem 1.25rem; }
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; }
+@media(max-width:700px){ .grid2{grid-template-columns:1fr;} }
+.mt { margin-top:1.25rem; }
+input[type=text],input[type=date],input[type=time],select,textarea { font-family:'DM Sans',sans-serif; border:1.5px solid var(--border); border-radius:8px; padding:.55rem .85rem; font-size:.88rem; color:var(--deep); background:#FAFAFA; outline:none; transition:border-color .2s; }
+input:focus,select:focus,textarea:focus { border-color:var(--gold); background:#fff; }
+textarea { width:100%; resize:vertical; min-height:72px; }
+select { min-width:130px; }
+.btn { padding:.55rem 1.1rem; border:none; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:.88rem; font-weight:600; cursor:pointer; transition:all .18s; white-space:nowrap; }
+.btn-primary { background:var(--deep); color:#fff; }
+.btn-primary:hover { opacity:.85; transform:translateY(-1px); }
+.btn-sm { padding:.32rem .7rem; font-size:.78rem; }
+.btn-ghost { background:transparent; color:var(--muted); border:1.5px solid var(--border); }
+.btn-ghost:hover { border-color:var(--deep); color:var(--deep); }
+.btn-del { background:#fff0f0; color:#c62828; border:1.5px solid #ffcdd2; }
+.btn-del:hover { background:#ffcdd2; }
+.btn-bpsc   { background:var(--bpsc);  color:#fff; }
+.btn-net    { background:var(--net);   color:#fff; }
+.btn-diss   { background:var(--diss);  color:#fff; }
+.btn-sem    { background:var(--sem);   color:#fff; }
+.btn-assign { background:var(--assign);color:#fff; }
+.frow { display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.65rem; }
+.frow input,.frow select { flex:1; min-width:110px; }
+.frow.col { flex-direction:column; }
+.frow input[type=text] { flex:2; }
+.t-item { display:flex; align-items:flex-start; gap:.65rem; padding:.65rem 0; border-bottom:1px solid var(--border); animation:slideIn .2s ease; }
+.t-item:last-child { border-bottom:none; }
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.t-chk { width:19px; height:19px; border-radius:50%; border:2px solid var(--border); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; transition:all .18s; margin-top:2px; }
+.t-chk:hover { border-color:var(--diss); }
+.t-chk.done { background:var(--diss); border-color:var(--diss); color:#fff; }
+.t-body { flex:1; }
+.t-text { font-size:.88rem; font-weight:500; line-height:1.4; }
+.t-text.done { text-decoration:line-through; color:var(--muted); }
+.t-meta { font-size:.72rem; color:var(--muted); margin-top:.15rem; }
+.badge { display:inline-block; font-size:.65rem; font-weight:700; padding:.15rem .5rem; border-radius:4px; text-transform:uppercase; letter-spacing:.05em; }
+.b-bpsc   { background:#FFF3E0; color:var(--bpsc);   }
+.b-net    { background:#E3F2FD; color:var(--net);    }
+.b-diss   { background:#E8F5E9; color:var(--diss);   }
+.b-sem    { background:#F3E5F5; color:var(--sem);    }
+.b-assign { background:#FCE4EC; color:var(--assign); }
+.p-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.p-high   { background:#ef5350; }
+.p-medium { background:#FFA726; }
+.p-low    { background:#66BB6A; }
+.slist { max-height:320px; overflow-y:auto; }
+.slist::-webkit-scrollbar { width:3px; }
+.slist::-webkit-scrollbar-thumb { background:var(--border); border-radius:2px; }
+.empty { text-align:center; padding:2rem; color:var(--muted); font-size:.85rem; }
+.banner { background:var(--deep); border-radius:16px; padding:1.4rem 1.75rem; margin-bottom:1.75rem; display:flex; align-items:center; justify-content:space-between; position:relative; overflow:hidden; }
+.banner-emoji { font-size:3.5rem; position:absolute; right:1.5rem; opacity:.2; }
+.banner h2 { font-family:'Playfair Display',serif; color:#fff; font-size:1.25rem; margin-bottom:.2rem; }
+.banner p  { color:rgba(255,255,255,.55); font-size:.83rem; }
+.streak { background:var(--gold); color:var(--deep); padding:.4rem 1rem; border-radius:20px; font-weight:700; font-size:.85rem; white-space:nowrap; }
+.slot { display:flex; gap:.9rem; margin-bottom:.6rem; align-items:flex-start; }
+.slot-time { font-size:.72rem; color:var(--muted); font-weight:700; width:52px; flex-shrink:0; padding-top:.6rem; }
+.slot-body { flex:1; border-radius:0 10px 10px 0; padding:.55rem .9rem; position:relative; }
+.slot-body .s-title { font-weight:600; font-size:.88rem; }
+.slot-body .s-note  { color:var(--muted); font-size:.75rem; margin-top:.1rem; }
+.slot-body .s-del { position:absolute; top:.35rem; right:.4rem; background:none; border:none; color:#ccc; cursor:pointer; font-size:.75rem; }
+.slot-body .s-del:hover { color:#e53935; }
+.sl-bpsc   { border-left:3px solid var(--bpsc);   background:#FFF8F5; }
+.sl-net    { border-left:3px solid var(--net);    background:#F5F9FF; }
+.sl-diss   { border-left:3px solid var(--diss);   background:#F5FBF5; }
+.sl-sem    { border-left:3px solid var(--sem);    background:#FAF5FF; }
+.sl-assign { border-left:3px solid var(--assign); background:#FFF5F8; }
+.sl-break  { border-left:3px solid var(--gold);   background:#FFFBF0; }
+.sl-other  { border-left:3px solid var(--muted);  background:#F8F8F8; }
+.chap { background:#FAFAFA; border:1.5px solid var(--border); border-radius:12px; padding:.9rem 1.1rem; margin-bottom:.65rem; }
+.chap-hd { display:flex; align-items:center; justify-content:space-between; margin-bottom:.5rem; }
+.chap-name { font-weight:600; font-size:.9rem; }
+.st-badge { font-size:.65rem; padding:.18rem .55rem; border-radius:20px; font-weight:700; text-transform:uppercase; }
+.st-ns { background:#fce4ec; color:#ad1457; }
+.st-ip { background:#fff8e1; color:#f57f17; }
+.st-rv { background:#e3f2fd; color:#1565c0; }
+.st-cp { background:#e8f5e9; color:#2e7d32; }
+.topic-item { display:flex; align-items:center; gap:.6rem; padding:.5rem 0; border-bottom:1px solid var(--border); }
+.topic-item:last-child { border-bottom:none; }
+.topic-chk { width:17px; height:17px; border:2px solid var(--border); border-radius:3px; cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:.6rem; transition:all .15s; }
+.topic-chk.done { background:var(--diss); border-color:var(--diss); color:#fff; }
+.topic-text { font-size:.85rem; flex:1; }
+.topic-text.done { text-decoration:line-through; color:var(--muted); }
+.cal-head { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; margin-bottom:4px; }
+.cal-dn { text-align:center; font-size:.65rem; font-weight:700; color:var(--muted); text-transform:uppercase; padding:.3rem 0; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:3px; }
+.cal-d { aspect-ratio:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:8px; font-size:.8rem; cursor:pointer; transition:all .15s; border:1.5px solid transparent; position:relative; }
+.cal-d:hover { background:var(--border); }
+.cal-d.today { background:var(--deep); color:#fff; font-weight:700; }
+.cal-d.has-task::after { content:''; width:4px; height:4px; border-radius:50%; background:var(--bpsc); position:absolute; bottom:3px; }
+.cal-d.today.has-task::after { background:var(--gold); }
+.cal-d.other { color:#ccc; }
+.note-card { background:#FAFAFA; border-radius:12px; padding:.9rem 1.1rem; margin-bottom:.65rem; border-left:3px solid var(--gold); position:relative; }
+.note-card .n-del { position:absolute; top:.5rem; right:.5rem; background:none; border:none; color:#ccc; cursor:pointer; font-size:.75rem; }
+.note-card .n-del:hover { color:#e53935; }
+.note-title { font-weight:700; font-size:.88rem; margin-bottom:.25rem; }
+.note-body  { font-size:.82rem; color:var(--muted); line-height:1.55; white-space:pre-wrap; }
+.note-date  { font-size:.68rem; color:#bbb; margin-top:.35rem; }
+.deadline-pill { display:inline-flex; align-items:center; gap:.35rem; font-size:.72rem; font-weight:700; padding:.25rem .65rem; border-radius:20px; }
+.dp-red   { background:#ffebee; color:#c62828; }
+.dp-amber { background:#fff8e1; color:#e65100; }
+.dp-green { background:#e8f5e9; color:#2e7d32; }
+.gap { display:flex; gap:.5rem; flex-wrap:wrap; }
+.sec-lbl { font-family:'Playfair Display',serif; font-size:.95rem; font-weight:700; margin-bottom:.75rem; color:var(--muted); letter-spacing:.05em; text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">🪔 <em>Scholar</em>Planner</div>
+  <div class="hdr-date" id="hdrDate"></div>
+</header>
+
+<nav class="nav">
+  <button class="nav-btn active c-dash"  onclick="showPanel('dashboard',this)">📊 Dashboard</button>
+  <button class="nav-btn c-bpsc"         onclick="showPanel('bpsc',this)">🏆 BPSC TRE</button>
+  <button class="nav-btn c-net"          onclick="showPanel('net',this)">📘 UGC NET</button>
+  <button class="nav-btn c-diss"         onclick="showPanel('diss',this)">🎓 Dissertation</button>
+  <button class="nav-btn c-sem"          onclick="showPanel('sem',this)">📚 Semester</button>
+  <button class="nav-btn c-assign"       onclick="showPanel('assign',this)">📝 Assignments</button>
+  <button class="nav-btn c-sched"        onclick="showPanel('sched',this)">⏱ Schedule</button>
+</nav>
+
+<!-- DASHBOARD -->
+<div class="panel active" id="panel-dashboard"><div class="wrap">
+  <div class="banner">
+    <div><h2 id="greetMsg">Good Morning, Scholar!</h2><p>5 goals. One focused mind. Bihar to success! 💪</p></div>
+    <div class="streak">🔥 <span id="streakVal">1</span> Day Streak</div>
+    <div class="banner-emoji">🎓</div>
+  </div>
+  <div class="sec-lbl">Days Remaining</div>
+  <div class="countdown-row" id="cdRow"></div>
+  <div class="sec-lbl">Goal Progress</div>
+  <div class="goal-row">
+    <div class="goal-card g-bpsc"><div class="g-top"><div class="g-name">🏆 BPSC TRE</div><div class="g-pct" id="gpBpsc">0%</div></div><div class="g-bar"><div class="g-fill" id="gfBpsc" style="width:0%"></div></div><div class="g-sub" id="gsBpsc">0 topics covered</div></div>
+    <div class="goal-card g-net"><div class="g-top"><div class="g-name">📘 UGC NET</div><div class="g-pct" id="gpNet">0%</div></div><div class="g-bar"><div class="g-fill" id="gfNet" style="width:0%"></div></div><div class="g-sub" id="gsNet">0 topics covered</div></div>
+    <div class="goal-card g-diss"><div class="g-top"><div class="g-name">🎓 Dissertation</div><div class="g-pct" id="gpDiss">0%</div></div><div class="g-bar"><div class="g-fill" id="gfDiss" style="width:0%"></div></div><div class="g-sub" id="gsDiss">0 of 5 chapters</div></div>
+    <div class="goal-card g-sem"><div class="g-top"><div class="g-name">📚 Semester</div><div class="g-pct" id="gpSem">0%</div></div><div class="g-bar"><div class="g-fill" id="gfSem" style="width:0%"></div></div><div class="g-sub" id="gsSem">syllabus progress</div></div>
+    <div class="goal-card g-assign"><div class="g-top"><div class="g-name">📝 Assignments</div><div class="g-pct" id="gpAssign">0%</div></div><div class="g-bar"><div class="g-fill" id="gfAssign" style="width:0%"></div></div><div class="g-sub" id="gsAssign">0 submitted</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-hd"><h3>📋 Today's Tasks</h3><span style="font-size:.8rem;color:var(--muted)" id="todayCnt"></span></div><div class="card-bd slist" id="dashToday"><div class="empty">No tasks for today</div></div></div>
+    <div class="card"><div class="card-hd"><h3>⚡ Upcoming Deadlines</h3></div><div class="card-bd slist" id="dashDeadlines"><div class="empty">No deadlines in next 14 days</div></div></div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📅 Calendar</h3><div class="gap"><button class="btn btn-ghost btn-sm" onclick="calPrev()">‹</button><span id="calLabel" style="font-size:.85rem;font-weight:600;align-self:center;"></span><button class="btn btn-ghost btn-sm" onclick="calNext()">›</button></div></div>
+    <div class="card-bd"><div class="cal-head" id="calDN"></div><div class="cal-grid" id="calG"></div></div>
+  </div>
+</div></div>
+
+<!-- BPSC TRE -->
+<div class="panel" id="panel-bpsc"><div class="wrap">
+  <div class="sec-head"><h2 style="color:var(--bpsc)">🏆 BPSC TRE Preparation</h2><p>Bihar Public Service Commission — Teacher Recruitment Exam | Target: September 2025</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hd"><h3>📋 Syllabus Tracker</h3><span style="font-size:.8rem;color:var(--muted)" id="bpscSylPct">0 done</span></div>
+      <div class="card-bd">
+        <div class="frow"><input type="text" id="bpscTopicIn" placeholder="Add topic (e.g., Child Development, NEP 2020)"><button class="btn btn-bpsc btn-sm" onclick="addBpscTopic()">+ Add</button></div>
+        <div class="slist" id="bpscTopics"><div class="empty">Add BPSC syllabus topics to track</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>⏱ Study Log</h3><span style="font-size:.8rem;color:var(--muted)" id="bpscHours">0 hrs total</span></div>
+      <div class="card-bd">
+        <div class="frow"><input type="date" id="bpscLogDate"><input type="text" id="bpscLogTopic" placeholder="Topic studied"><input type="text" id="bpscLogHrs" placeholder="Hrs" style="max-width:60px;flex:none"><button class="btn btn-bpsc btn-sm" onclick="addBpscLog()">+</button></div>
+        <div class="slist" id="bpscLog"><div class="empty">Log your BPSC study sessions</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>✅ BPSC Tasks & Mock Tests</h3></div>
+    <div class="card-bd">
+      <div class="frow"><input type="text" id="bpscTaskIn" placeholder="e.g., Complete mock test #3, Revise pedagogy"><input type="date" id="bpscTaskDue"><select id="bpscTaskPri"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select><button class="btn btn-bpsc btn-sm" onclick="addGoalTask('bpsc')">+ Add</button></div>
+      <div class="slist" id="bpscTaskList"><div class="empty">No BPSC tasks yet</div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📝 BPSC Notes</h3></div>
+    <div class="card-bd">
+      <div class="frow col"><input type="text" id="bpscNoteTitle" placeholder="Note title"><textarea id="bpscNoteBody" placeholder="Key points, shortcuts, important facts..."></textarea><button class="btn btn-bpsc btn-sm" style="align-self:flex-start" onclick="addGoalNote('bpsc')">Save Note</button></div>
+      <div class="slist" id="bpscNoteList"><div class="empty">No BPSC notes yet</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- UGC NET -->
+<div class="panel" id="panel-net"><div class="wrap">
+  <div class="sec-head"><h2 style="color:var(--net)">📘 UGC NET Preparation</h2><p>National Eligibility Test — Education | Target: December 2025</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hd"><h3>📋 Paper I Syllabus</h3><span style="font-size:.8rem;color:var(--muted)" id="netP1Pct">0%</span></div>
+      <div class="card-bd"><div class="frow"><input type="text" id="netP1In" placeholder="Paper I topic (e.g., Teaching Aptitude)"><button class="btn btn-net btn-sm" onclick="addNetTopic('p1')">+ Add</button></div><div class="slist" id="netP1List"><div class="empty">Add Paper I topics</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>📋 Paper II — Education</h3><span style="font-size:.8rem;color:var(--muted)" id="netP2Pct">0%</span></div>
+      <div class="card-bd"><div class="frow"><input type="text" id="netP2In" placeholder="Paper II topic (e.g., Curriculum Theory)"><button class="btn btn-net btn-sm" onclick="addNetTopic('p2')">+ Add</button></div><div class="slist" id="netP2List"><div class="empty">Add Paper II topics</div></div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>✅ NET Tasks & Practice</h3></div>
+    <div class="card-bd">
+      <div class="frow"><input type="text" id="netTaskIn" placeholder="e.g., Solve 2023 PYQ, Read Bloom's Taxonomy"><input type="date" id="netTaskDue"><select id="netTaskPri"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select><button class="btn btn-net btn-sm" onclick="addGoalTask('net')">+ Add</button></div>
+      <div class="slist" id="netTaskList"><div class="empty">No NET tasks yet</div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📝 NET Notes</h3></div>
+    <div class="card-bd">
+      <div class="frow col"><input type="text" id="netNoteTitle" placeholder="Topic / heading"><textarea id="netNoteBody" placeholder="Key concepts, theorists, definitions..."></textarea><button class="btn btn-net btn-sm" style="align-self:flex-start" onclick="addGoalNote('net')">Save Note</button></div>
+      <div class="slist" id="netNoteList"><div class="empty">No NET notes yet</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- DISSERTATION -->
+<div class="panel" id="panel-diss"><div class="wrap">
+  <div class="sec-head"><h2 style="color:var(--diss)">🎓 Dissertation Work</h2><p>Track chapters, milestones, guide meetings and research progress</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hd"><h3>Research Details</h3></div>
+      <div class="card-bd">
+        <div class="frow col">
+          <input type="text" id="dissTitle" placeholder="Dissertation Title">
+          <input type="text" id="dissGuide" placeholder="Guide / Supervisor Name">
+          <input type="text" id="dissInsti" placeholder="University / Institution">
+          <div class="frow"><input type="date" id="dissDeadline"><button class="btn btn-diss btn-sm" onclick="saveDissInfo()">Save</button></div>
+        </div>
+        <div id="dissInfoDisp" style="display:none;font-size:.85rem;line-height:1.9;margin-top:.75rem;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Overall Progress</h3></div>
+      <div class="card-bd" style="text-align:center;padding:1.5rem 1rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:3.5rem;font-weight:900;color:var(--diss);" id="dissOverallPct">0%</div>
+        <div style="color:var(--muted);font-size:.85rem;margin-bottom:1rem;">Dissertation Complete</div>
+        <div class="g-bar" style="height:12px;"><div class="g-fill" style="background:var(--diss);" id="dissOverallBar" style="width:0%"></div></div>
+        <div style="margin-top:.75rem;font-size:.82rem;color:var(--muted);" id="dissChapStat">0 of 5 chapters done</div>
+      </div>
+    </div>
+  </div>
+  <div class="card mt"><div class="card-hd"><h3>📖 Chapter Tracker</h3></div><div class="card-bd" id="chapList"></div></div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📌 Milestones & Guide Meetings</h3></div>
+    <div class="card-bd">
+      <div class="frow"><input type="text" id="mileIn" placeholder="e.g., Submit synopsis, Guide meeting, Chapter 1 draft"><input type="date" id="mileDate"><button class="btn btn-diss btn-sm" onclick="addMilestone()">+ Add</button></div>
+      <div class="slist" id="mileList"><div class="empty">No milestones yet</div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📝 Research Notes</h3></div>
+    <div class="card-bd">
+      <div class="frow col"><input type="text" id="dissNoteTitle" placeholder="Heading (e.g., Vygotsky ZPD, Research Gap)"><textarea id="dissNoteBody" placeholder="Literature notes, methodology observations, references..."></textarea><button class="btn btn-diss btn-sm" style="align-self:flex-start" onclick="addGoalNote('diss')">Save Note</button></div>
+      <div class="slist" id="dissNoteList"><div class="empty">No dissertation notes yet</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SEMESTER -->
+<div class="panel" id="panel-sem"><div class="wrap">
+  <div class="sec-head"><h2 style="color:var(--sem)">📚 Semester Exam Preparation</h2><p>Track subjects, syllabus and revision progress</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hd"><h3>Subjects & Syllabus</h3><span style="font-size:.8rem;color:var(--muted)" id="semSylPct">0 done</span></div>
+      <div class="card-bd"><div class="frow"><input type="text" id="semSubIn" placeholder="Subject / Topic (e.g., Educational Philosophy, Unit 3)"><button class="btn btn-sem btn-sm" onclick="addSemTopic()">+ Add</button></div><div class="slist" id="semTopicList"><div class="empty">Add semester topics</div></div></div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>📅 Exam Dates</h3></div>
+      <div class="card-bd"><div class="frow"><input type="text" id="semExamSub" placeholder="Subject name"><input type="date" id="semExamDate"><button class="btn btn-sem btn-sm" onclick="addSemExam()">+ Add</button></div><div class="slist" id="semExamList"><div class="empty">No exams scheduled yet</div></div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>✅ Semester Tasks</h3></div>
+    <div class="card-bd">
+      <div class="frow"><input type="text" id="semTaskIn" placeholder="e.g., Revise Unit 3 Research Methods, Make notes on Piaget"><input type="date" id="semTaskDue"><select id="semTaskPri"><option value="high">🔴 High</option><option value="medium">🟡 Medium</option><option value="low">🟢 Low</option></select><button class="btn btn-sem btn-sm" onclick="addGoalTask('sem')">+ Add</button></div>
+      <div class="slist" id="semTaskList"><div class="empty">No semester tasks yet</div></div>
+    </div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📝 Semester Notes</h3></div>
+    <div class="card-bd">
+      <div class="frow col"><input type="text" id="semNoteTitle" placeholder="Heading (e.g., Bloom's Taxonomy, Constructivism)"><textarea id="semNoteBody" placeholder="Unit summaries, definitions, key theorists..."></textarea><button class="btn btn-sem btn-sm" style="align-self:flex-start" onclick="addGoalNote('sem')">Save Note</button></div>
+      <div class="slist" id="semNoteList"><div class="empty">No semester notes yet</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ASSIGNMENTS -->
+<div class="panel" id="panel-assign"><div class="wrap">
+  <div class="sec-head"><h2 style="color:var(--assign)">📝 Assignments</h2><p>Track all M.Ed semester assignments — submission status and deadlines</p></div>
+  <div class="card">
+    <div class="card-hd"><h3>➕ Add Assignment</h3></div>
+    <div class="card-bd">
+      <div class="frow"><input type="text" id="asgnTitle" placeholder="Assignment title / topic" style="flex:3"><input type="text" id="asgnSubject" placeholder="Subject / Course"></div>
+      <div class="frow"><input type="date" id="asgnDue"><select id="asgnStatus"><option value="not-started">Not Started</option><option value="in-progress">In Progress</option><option value="submitted">Submitted ✓</option></select><select id="asgnPri"><option value="high">🔴 Urgent</option><option value="medium">🟡 Medium</option><option value="low">🟢 Normal</option></select><button class="btn btn-assign btn-sm" onclick="addAssignment()">+ Add</button></div>
+    </div>
+  </div>
+  <div class="grid2 mt">
+    <div class="card"><div class="card-hd"><h3>⏳ Pending / In Progress</h3><span style="font-size:.8rem;color:var(--muted)" id="asgnPendCnt">0</span></div><div class="card-bd slist" id="asgnPending"><div class="empty">No pending assignments</div></div></div>
+    <div class="card"><div class="card-hd"><h3>✅ Submitted</h3><span style="font-size:.8rem;color:var(--muted)" id="asgnDoneCnt">0</span></div><div class="card-bd slist" id="asgnDone"><div class="empty">No submitted assignments yet</div></div></div>
+  </div>
+  <div class="card mt">
+    <div class="card-hd"><h3>📝 Assignment Notes</h3></div>
+    <div class="card-bd">
+      <div class="frow col"><input type="text" id="asgnNoteTitle" placeholder="Note (e.g., References for Assignment 2, Feedback)"><textarea id="asgnNoteBody" placeholder="Outline, references, instructions, feedback..."></textarea><button class="btn btn-assign btn-sm" style="align-self:flex-start" onclick="addGoalNote('assign')">Save Note</button></div>
+      <div class="slist" id="asgnNoteList"><div class="empty">No assignment notes yet</div></div>
+    </div>
+  </div>
+</div></div>
+
+<!-- SCHEDULE -->
+<div class="panel" id="panel-sched"><div class="wrap">
+  <div class="sec-head"><h2>⏱ Daily Schedule</h2><p>Allocate your day across all 5 goals strategically</p></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-hd"><h3>Add Time Block</h3></div>
+      <div class="card-bd">
+        <div class="frow"><input type="time" id="slotTime" value="08:00"><input type="text" id="slotTitle" placeholder="Activity title"></div>
+        <div class="frow"><select id="slotGoal"><option value="bpsc">🏆 BPSC TRE</option><option value="net">📘 UGC NET</option><option value="diss">🎓 Dissertation</option><option value="sem">📚 Semester</option><option value="assign">📝 Assignment</option><option value="break">☕ Break / Meal</option><option value="other">📌 Other</option></select><input type="text" id="slotNote" placeholder="Note (optional)"><button class="btn btn-primary btn-sm" onclick="addSlot()">+ Add</button></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><h3>Load Template</h3></div>
+      <div class="card-bd gap">
+        <button class="btn btn-ghost btn-sm" onclick="loadSched('balanced')">⚖️ Balanced Day</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSched('bpsc')">🏆 BPSC Focus</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSched('net')">📘 NET Focus</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSched('diss')">🎓 Dissertation Day</button>
+        <button class="btn btn-ghost btn-sm" onclick="loadSched('exam')">📚 Exam Prep</button>
+        <button class="btn btn-del btn-sm"   onclick="clearSched()">🗑 Clear All</button>
+      </div>
+    </div>
+  </div>
+  <div class="card mt"><div class="card-hd"><h3>Today's Schedule</h3></div><div class="card-bd slist" style="max-height:500px" id="schedList"><div class="empty">No schedule yet</div></div></div>
+</div></div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────
+let S = JSON.parse(localStorage.getItem('scholarV3') || 'null') || {
+  tasks: [],
+  topics: { bpsc:[], net_p1:[], net_p2:[], sem:[] },
+  schedule: [],
+  notes: { bpsc:[], net:[], diss:[], sem:[], assign:[] },
+  chapters: [
+    {name:'Chapter 1: Introduction',              status:'not-started', note:''},
+    {name:'Chapter 2: Review of Literature',      status:'not-started', note:''},
+    {name:'Chapter 3: Research Methodology',      status:'not-started', note:''},
+    {name:'Chapter 4: Data Analysis & Findings',  status:'not-started', note:''},
+    {name:'Chapter 5: Conclusions & Recommendations', status:'not-started', note:''},
+  ],
+  milestones: [],
+  semExams: [],
+  assignments: [],
+  bpscLog: [],
+  dissInfo: {},
+  streak: 1,
+  lastDate: new Date().toDateString(),
+};
+const save = () => localStorage.setItem('scholarV3', JSON.stringify(S));
+
+// ── INIT ──────────────────────────────────────────────
+window.onload = () => {
+  // ensure keys exist for older saves
+  ['bpscLog','semExams','assignments'].forEach(k => { if(!S[k]) S[k]=[]; });
+  if(!S.notes.assign) S.notes.assign=[];
+
+  const now = new Date();
+  document.getElementById('hdrDate').textContent = now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  const today = now.toISOString().split('T')[0];
+  ['bpscTaskDue','netTaskDue','semTaskDue','asgnDue','mileDate','bpscLogDate'].forEach(id => { const el=document.getElementById(id); if(el) el.value=today; });
+  const h = now.getHours();
+  document.getElementById('greetMsg').textContent = (h<12?'Good Morning, Scholar! 🌅':h<17?'Good Afternoon, Scholar! ☀️':'Good Evening, Scholar! 🌙');
+
+  // streak
+  const td = now.toDateString();
+  if (S.lastDate !== td) {
+    const yd = new Date(); yd.setDate(yd.getDate()-1);
+    S.streak = S.lastDate === yd.toDateString() ? S.streak+1 : 1;
+    S.lastDate = td; save();
+  }
+  document.getElementById('streakVal').textContent = S.streak;
+
+  renderAll();
+  renderCalendar();
+  if(S.dissInfo && S.dissInfo.title) loadDissDisplay();
+};
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='dashboard') renderCalendar();
+}
+
+function renderAll() {
+  renderCountdown(); renderGoalProgress(); renderDashToday(); renderDashDeadlines();
+  renderBpscTopics(); renderBpscLog(); renderGoalTasks('bpsc');
+  renderNetTopics('p1'); renderNetTopics('p2'); renderGoalTasks('net');
+  renderChapters(); renderMilestones(); renderAllNotes();
+  renderSemTopics(); renderSemExams(); renderGoalTasks('sem');
+  renderAssignments(); renderSchedule();
+}
+
+// ── COUNTDOWN ─────────────────────────────────────────
+function renderCountdown() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const nextAsgn = (() => { const p=S.assignments.filter(a=>a.status!=='submitted'&&a.due).sort((a,b)=>a.due.localeCompare(b.due)); return p.length?p[0].due:'2025-12-31'; })();
+  const goals = [
+    {label:'BPSC TRE',   cls:'cd-bpsc',  target:'2025-09-30', sub:'Sep 2025'},
+    {label:'UGC NET',    cls:'cd-net',   target:'2025-12-15', sub:'Dec 2025'},
+    {label:'Dissertation',cls:'cd-diss', target:'2026-04-30', sub:'Est. Apr 2026'},
+    {label:'Semester',   cls:'cd-sem',   target:'2025-11-30', sub:'Nov 2025'},
+    {label:'Next Assign',cls:'cd-assign',target:nextAsgn,    sub:'next due'},
+  ];
+  document.getElementById('cdRow').innerHTML = goals.map(g => {
+    const tgt = new Date(g.target); tgt.setHours(0,0,0,0);
+    const days = Math.max(0, Math.round((tgt-today)/86400000));
+    return `<div class="cd-card ${g.cls}"><div class="cd-label">${g.label}</div><div class="cd-days">${days}</div><div class="cd-sub">${days===0?'🎯 Today!':'days left · '+g.sub}</div></div>`;
+  }).join('');
+}
+
+// ── GOAL PROGRESS ─────────────────────────────────────
+function renderGoalProgress() {
+  const bT=S.topics.bpsc.length, bD=S.topics.bpsc.filter(t=>t.done).length;
+  setGP('Bpsc', bT?Math.round(bD/bT*100):0, `${bD}/${bT} topics`);
+
+  const nT=S.topics.net_p1.length+S.topics.net_p2.length;
+  const nD=S.topics.net_p1.filter(t=>t.done).length+S.topics.net_p2.filter(t=>t.done).length;
+  setGP('Net', nT?Math.round(nD/nT*100):0, `${nD}/${nT} topics`);
+
+  const dW={'not-started':0,'in-progress':0.4,'review':0.8,'complete':1};
+  const dPct=Math.round(S.chapters.reduce((s,c)=>s+(dW[c.status]||0),0)/S.chapters.length*100);
+  const dDone=S.chapters.filter(c=>c.status==='complete').length;
+  setGP('Diss', dPct, `${dDone} of ${S.chapters.length} chapters`);
+  document.getElementById('dissOverallPct').textContent = dPct+'%';
+  document.getElementById('dissOverallBar').style.width = dPct+'%';
+  document.getElementById('dissChapStat').textContent = `${dDone} of ${S.chapters.length} chapters done`;
+
+  const sT=S.topics.sem.length, sD=S.topics.sem.filter(t=>t.done).length;
+  setGP('Sem', sT?Math.round(sD/sT*100):0, `${sD}/${sT} topics`);
+
+  const aAll=S.assignments.length, aDone=S.assignments.filter(a=>a.status==='submitted').length;
+  setGP('Assign', aAll?Math.round(aDone/aAll*100):0, `${aDone}/${aAll} submitted`);
+}
+function setGP(k, pct, sub) {
+  const p=document.getElementById('gp'+k), f=document.getElementById('gf'+k), s=document.getElementById('gs'+k);
+  if(p) p.textContent=pct+'%'; if(f) f.style.width=pct+'%'; if(s) s.textContent=sub;
+}
+
+// ── DASHBOARD ─────────────────────────────────────────
+function renderDashToday() {
+  const today = new Date().toISOString().split('T')[0];
+  const items = S.tasks.filter(t=>t.due===today||!t.due);
+  document.getElementById('todayCnt').textContent = items.length+' tasks';
+  document.getElementById('dashToday').innerHTML = items.length ? items.map(t=>taskHTML(t,false)).join('') : '<div class="empty">No tasks for today. Add some!</div>';
+}
+function renderDashDeadlines() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const items = [];
+  S.tasks.filter(t=>!t.done&&t.due).forEach(t => { const d=new Date(t.due+'T00:00:00'); const days=Math.round((d-today)/86400000); if(days>=0&&days<=14) items.push({...t,days}); });
+  S.assignments.filter(a=>a.status!=='submitted'&&a.due).forEach(a => { const d=new Date(a.due+'T00:00:00'); const days=Math.round((d-today)/86400000); if(days>=0&&days<=14) items.push({id:a.id,text:a.title+(a.subject?' ('+a.subject+')':''),goal:'assign',days,due:a.due,done:false,priority:a.priority}); });
+  items.sort((a,b)=>a.days-b.days);
+  const gL={bpsc:'BPSC',net:'NET',diss:'Diss',sem:'Sem',assign:'Assign',other:'Other'};
+  document.getElementById('dashDeadlines').innerHTML = items.length ? items.map(t => {
+    const cls=t.days<=2?'dp-red':t.days<=7?'dp-amber':'dp-green';
+    const lbl=t.days===0?'Today':t.days===1?'Tomorrow':t.days+' days';
+    return `<div class="t-item"><div class="p-dot p-${t.priority}" style="margin-top:4px"></div><div class="t-body"><div class="t-text">${t.text}</div><div class="t-meta"><span class="badge b-${t.goal}">${gL[t.goal]||t.goal}</span></div></div><span class="deadline-pill ${cls}">${lbl}</span></div>`;
+  }).join('') : '<div class="empty">No deadlines in next 14 days 🎉</div>';
+}
+
+// ── TASKS ─────────────────────────────────────────────
+function addGoalTask(goal) {
+  const ids={bpsc:{in:'bpscTaskIn',due:'bpscTaskDue',pri:'bpscTaskPri'},net:{in:'netTaskIn',due:'netTaskDue',pri:'netTaskPri'},sem:{in:'semTaskIn',due:'semTaskDue',pri:'semTaskPri'}};
+  const id=ids[goal]; if(!id) return;
+  const text=document.getElementById(id.in).value.trim(); if(!text) return;
+  S.tasks.push({id:Date.now(),goal,text,due:document.getElementById(id.due).value,priority:document.getElementById(id.pri).value,done:false});
+  document.getElementById(id.in).value='';
+  save(); renderGoalTasks(goal); renderDashToday(); renderDashDeadlines();
+}
+function toggleTask(tid) { const t=S.tasks.find(t=>t.id===tid); if(!t) return; t.done=!t.done; save(); renderGoalTasks(t.goal); renderDashToday(); renderDashDeadlines(); }
+function deleteTask(tid) { const t=S.tasks.find(t=>t.id===tid); if(!t) return; const g=t.goal; S.tasks=S.tasks.filter(t=>t.id!==tid); save(); renderGoalTasks(g); renderDashToday(); renderDashDeadlines(); }
+function renderGoalTasks(goal) {
+  const ids={bpsc:'bpscTaskList',net:'netTaskList',sem:'semTaskList'};
+  const el=document.getElementById(ids[goal]); if(!el) return;
+  const items=S.tasks.filter(t=>t.goal===goal);
+  el.innerHTML=items.length?items.map(t=>taskHTML(t,true)).join(''):'<div class="empty">No tasks yet</div>';
+}
+function taskHTML(t, showDel) {
+  const due=t.due?`<span>Due: ${new Date(t.due+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span>`:'';
+  const gL={bpsc:'BPSC',net:'NET',diss:'Diss',sem:'Sem',assign:'Assign',other:'Other'};
+  return `<div class="t-item"><div class="t-chk ${t.done?'done':''}" onclick="toggleTask(${t.id})">${t.done?'✓':''}</div><div class="p-dot p-${t.priority}"></div><div class="t-body"><div class="t-text ${t.done?'done':''}">${t.text}</div><div class="t-meta">${due}</div></div><span class="badge b-${t.goal}">${gL[t.goal]||t.goal}</span>${showDel?`<button class="btn btn-del btn-sm" onclick="deleteTask(${t.id})">✕</button>`:''}</div>`;
+}
+
+// ── BPSC ──────────────────────────────────────────────
+function addBpscTopic() { const v=document.getElementById('bpscTopicIn').value.trim(); if(!v) return; S.topics.bpsc.push({id:Date.now(),text:v,done:false}); document.getElementById('bpscTopicIn').value=''; save(); renderBpscTopics(); renderGoalProgress(); }
+function toggleBpscTopic(id) { const t=S.topics.bpsc.find(t=>t.id===id); if(t){t.done=!t.done;save();renderBpscTopics();renderGoalProgress();} }
+function renderBpscTopics() {
+  const done=S.topics.bpsc.filter(t=>t.done).length, total=S.topics.bpsc.length;
+  document.getElementById('bpscSylPct').textContent=`${done}/${total} done`;
+  const el=document.getElementById('bpscTopics');
+  el.innerHTML=S.topics.bpsc.length?S.topics.bpsc.map(t=>`<div class="topic-item"><div class="topic-chk ${t.done?'done':''}" onclick="toggleBpscTopic(${t.id})">${t.done?'✓':''}</div><div class="topic-text ${t.done?'done':''}">${t.text}</div><button class="btn btn-del btn-sm" onclick="S.topics.bpsc=S.topics.bpsc.filter(x=>x.id!==${t.id});save();renderBpscTopics();renderGoalProgress()">✕</button></div>`).join(''):'<div class="empty">No topics added</div>';
+}
+function addBpscLog() { const topic=document.getElementById('bpscLogTopic').value.trim(); if(!topic) return; S.bpscLog.push({id:Date.now(),date:document.getElementById('bpscLogDate').value,topic,hours:parseFloat(document.getElementById('bpscLogHrs').value)||0}); document.getElementById('bpscLogTopic').value=''; document.getElementById('bpscLogHrs').value=''; save(); renderBpscLog(); }
+function renderBpscLog() { const total=S.bpscLog.reduce((s,l)=>s+l.hours,0); document.getElementById('bpscHours').textContent=total.toFixed(1)+' hrs total'; const el=document.getElementById('bpscLog'); el.innerHTML=S.bpscLog.length?[...S.bpscLog].reverse().map(l=>`<div class="t-item"><div class="t-body"><div class="t-text">${l.topic}</div><div class="t-meta">${l.date} · ${l.hours} hrs</div></div><button class="btn btn-del btn-sm" onclick="S.bpscLog=S.bpscLog.filter(x=>x.id!==${l.id});save();renderBpscLog()">✕</button></div>`).join(''):'<div class="empty">No sessions logged</div>'; }
+
+// ── NET ───────────────────────────────────────────────
+function addNetTopic(paper) { const k='net_'+paper; const v=document.getElementById(paper==='p1'?'netP1In':'netP2In').value.trim(); if(!v) return; S.topics[k].push({id:Date.now(),text:v,done:false}); document.getElementById(paper==='p1'?'netP1In':'netP2In').value=''; save(); renderNetTopics(paper); renderGoalProgress(); }
+function toggleNetTopic(paper,id) { const t=S.topics['net_'+paper].find(t=>t.id===id); if(t){t.done=!t.done;save();renderNetTopics(paper);renderGoalProgress();} }
+function renderNetTopics(paper) {
+  const k='net_'+paper, lId=paper==='p1'?'netP1List':'netP2List', pId=paper==='p1'?'netP1Pct':'netP2Pct';
+  const done=S.topics[k].filter(t=>t.done).length, total=S.topics[k].length;
+  document.getElementById(pId).textContent=total?`${done}/${total}`:'0%';
+  document.getElementById(lId).innerHTML=S.topics[k].length?S.topics[k].map(t=>`<div class="topic-item"><div class="topic-chk ${t.done?'done':''}" onclick="toggleNetTopic('${paper}',${t.id})">${t.done?'✓':''}</div><div class="topic-text ${t.done?'done':''}">${t.text}</div><button class="btn btn-del btn-sm" onclick="S.topics['${k}']=S.topics['${k}'].filter(x=>x.id!==${t.id});save();renderNetTopics('${paper}');renderGoalProgress()">✕</button></div>`).join(''):'<div class="empty">No topics added</div>';
+}
+
+// ── SEM ───────────────────────────────────────────────
+function addSemTopic() { const v=document.getElementById('semSubIn').value.trim(); if(!v) return; S.topics.sem.push({id:Date.now(),text:v,done:false}); document.getElementById('semSubIn').value=''; save(); renderSemTopics(); renderGoalProgress(); }
+function toggleSemTopic(id) { const t=S.topics.sem.find(t=>t.id===id); if(t){t.done=!t.done;save();renderSemTopics();renderGoalProgress();} }
+function renderSemTopics() {
+  const done=S.topics.sem.filter(t=>t.done).length, total=S.topics.sem.length;
+  document.getElementById('semSylPct').textContent=`${done}/${total} done`;
+  document.getElementById('semTopicList').innerHTML=S.topics.sem.length?S.topics.sem.map(t=>`<div class="topic-item"><div class="topic-chk ${t.done?'done':''}" onclick="toggleSemTopic(${t.id})">${t.done?'✓':''}</div><div class="topic-text ${t.done?'done':''}">${t.text}</div><button class="btn btn-del btn-sm" onclick="S.topics.sem=S.topics.sem.filter(x=>x.id!==${t.id});save();renderSemTopics();renderGoalProgress()">✕</button></div>`).join(''):'<div class="empty">No topics added</div>';
+}
+function addSemExam() { const sub=document.getElementById('semExamSub').value.trim(); if(!sub) return; S.semExams.push({id:Date.now(),subject:sub,date:document.getElementById('semExamDate').value}); S.semExams.sort((a,b)=>a.date.localeCompare(b.date)); document.getElementById('semExamSub').value=''; save(); renderSemExams(); }
+function renderSemExams() { const today=new Date().toISOString().split('T')[0]; document.getElementById('semExamList').innerHTML=S.semExams.length?S.semExams.map(e=>`<div class="t-item"><div class="t-body"><div class="t-text ${e.date<today?'done':''}">${e.subject}</div><div class="t-meta">${e.date?new Date(e.date+'T00:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'}):''}</div></div><button class="btn btn-del btn-sm" onclick="S.semExams=S.semExams.filter(x=>x.id!==${e.id});save();renderSemExams()">✕</button></div>`).join(''):'<div class="empty">No exams added</div>'; }
+
+// ── DISSERTATION ──────────────────────────────────────
+function saveDissInfo() { S.dissInfo={title:document.getElementById('dissTitle').value,guide:document.getElementById('dissGuide').value,insti:document.getElementById('dissInsti').value,deadline:document.getElementById('dissDeadline').value}; save(); loadDissDisplay(); }
+function loadDissDisplay() { const d=S.dissInfo; if(!d||!d.title) return; ['Title','Guide','Insti','Deadline'].forEach(k=>{const el=document.getElementById('diss'+k);if(el)el.value=d[k.toLowerCase()]||'';}); const disp=document.getElementById('dissInfoDisp'); disp.style.display='block'; disp.innerHTML=`<strong>📜 ${d.title}</strong><br>👨‍🏫 ${d.guide||'—'} | 🏫 ${d.insti||'—'}<br>📅 ${d.deadline?new Date(d.deadline+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'}):'Deadline not set'}`; }
+function renderChapters() {
+  const stL={'not-started':'Not Started','in-progress':'In Progress','review':'Under Review','complete':'Complete'};
+  const stC={'not-started':'st-ns','in-progress':'st-ip','review':'st-rv','complete':'st-cp'};
+  const stW={'not-started':0,'in-progress':33,'review':66,'complete':100};
+  document.getElementById('chapList').innerHTML=S.chapters.map((c,i)=>`<div class="chap"><div class="chap-hd"><div class="chap-name">${c.name}</div><span class="st-badge ${stC[c.status]}">${stL[c.status]}</span></div><div class="g-bar" style="margin:.4rem 0"><div class="g-fill" style="background:var(--diss);width:${stW[c.status]}%"></div></div><div class="frow" style="margin-top:.4rem"><select onchange="updateChap(${i},'status',this.value)" style="font-size:.78rem">${['not-started','in-progress','review','complete'].map(s=>`<option value="${s}" ${c.status===s?'selected':''}>${stL[s]}</option>`).join('')}</select><input type="text" value="${c.note}" placeholder="Notes..." onchange="updateChap(${i},'note',this.value)" style="flex:1;font-size:.78rem"></div></div>`).join('');
+}
+function updateChap(i,k,v){S.chapters[i][k]=v;save();if(k==='status'){renderChapters();renderGoalProgress();}}
+function addMilestone(){const v=document.getElementById('mileIn').value.trim();if(!v)return;S.milestones.push({id:Date.now(),text:v,date:document.getElementById('mileDate').value,done:false});document.getElementById('mileIn').value='';save();renderMilestones();}
+function renderMilestones(){document.getElementById('mileList').innerHTML=S.milestones.length?S.milestones.map(m=>`<div class="t-item"><div class="t-chk ${m.done?'done':''}" onclick="(()=>{const x=S.milestones.find(x=>x.id===${m.id});if(x){x.done=!x.done;save();renderMilestones();}})()">${m.done?'✓':''}</div><div class="t-body"><div class="t-text ${m.done?'done':''}">${m.text}</div><div class="t-meta">${m.date?new Date(m.date+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):''}</div></div><button class="btn btn-del btn-sm" onclick="S.milestones=S.milestones.filter(x=>x.id!==${m.id});save();renderMilestones()">✕</button></div>`).join(''):'<div class="empty">No milestones yet</div>';}
+
+// ── ASSIGNMENTS ───────────────────────────────────────
+function addAssignment(){const title=document.getElementById('asgnTitle').value.trim();if(!title)return;S.assignments.push({id:Date.now(),title,subject:document.getElementById('asgnSubject').value,due:document.getElementById('asgnDue').value,status:document.getElementById('asgnStatus').value,priority:document.getElementById('asgnPri').value});document.getElementById('asgnTitle').value='';document.getElementById('asgnSubject').value='';save();renderAssignments();renderGoalProgress();renderCountdown();renderDashDeadlines();}
+function updateAsgnStatus(id,val){const a=S.assignments.find(a=>a.id===id);if(a){a.status=val;save();renderAssignments();renderGoalProgress();}}
+function renderAssignments(){
+  const stL={'not-started':'Not Started','in-progress':'In Progress','submitted':'Submitted ✓'};
+  const asgnHTML=a=>`<div class="t-item"><div class="p-dot p-${a.priority}"></div><div class="t-body"><div class="t-text ${a.status==='submitted'?'done':''}">${a.title}</div><div class="t-meta">${a.subject||''}${a.due?' · Due: '+new Date(a.due+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'}):''}</div></div><select onchange="updateAsgnStatus(${a.id},this.value)" style="font-size:.72rem;padding:.2rem .4rem;min-width:110px">${['not-started','in-progress','submitted'].map(s=>`<option value="${s}" ${a.status===s?'selected':''}>${stL[s]}</option>`).join('')}</select><button class="btn btn-del btn-sm" onclick="S.assignments=S.assignments.filter(x=>x.id!==${a.id});save();renderAssignments();renderGoalProgress()">✕</button></div>`;
+  const p=S.assignments.filter(a=>a.status!=='submitted'), d=S.assignments.filter(a=>a.status==='submitted');
+  document.getElementById('asgnPendCnt').textContent=p.length;
+  document.getElementById('asgnDoneCnt').textContent=d.length;
+  document.getElementById('asgnPending').innerHTML=p.length?p.map(asgnHTML).join(''):'<div class="empty">No pending assignments 🎉</div>';
+  document.getElementById('asgnDone').innerHTML=d.length?d.map(asgnHTML).join(''):'<div class="empty">None submitted yet</div>';
+}
+
+// ── NOTES ─────────────────────────────────────────────
+function addGoalNote(goal){
+  const tIds={bpsc:'bpscNoteTitle',net:'netNoteTitle',diss:'dissNoteTitle',sem:'semNoteTitle',assign:'asgnNoteTitle'};
+  const bIds={bpsc:'bpscNoteBody', net:'netNoteBody', diss:'dissNoteBody', sem:'semNoteBody', assign:'asgnNoteBody'};
+  const title=document.getElementById(tIds[goal]).value.trim(), body=document.getElementById(bIds[goal]).value.trim();
+  if(!title&&!body) return;
+  S.notes[goal].unshift({id:Date.now(),title,body,date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})});
+  document.getElementById(tIds[goal]).value=''; document.getElementById(bIds[goal]).value='';
+  save(); renderNotes(goal);
+}
+function renderNotes(goal){
+  const lIds={bpsc:'bpscNoteList',net:'netNoteList',diss:'dissNoteList',sem:'semNoteList',assign:'asgnNoteList'};
+  const el=document.getElementById(lIds[goal]);
+  el.innerHTML=S.notes[goal].length?S.notes[goal].map(n=>`<div class="note-card"><button class="n-del" onclick="S.notes['${goal}']=S.notes['${goal}'].filter(x=>x.id!==${n.id});save();renderNotes('${goal}')">✕</button><div class="note-title">${n.title||'(Untitled)'}</div><div class="note-body">${n.body}</div><div class="note-date">${n.date}</div></div>`).join(''):'<div class="empty">No notes yet</div>';
+}
+function renderAllNotes(){['bpsc','net','diss','sem','assign'].forEach(renderNotes);}
+
+// ── SCHEDULE ──────────────────────────────────────────
+const slotCls={bpsc:'sl-bpsc',net:'sl-net',diss:'sl-diss',sem:'sl-sem',assign:'sl-assign',break:'sl-break',other:'sl-other'};
+const slotEmoji={bpsc:'🏆',net:'📘',diss:'🎓',sem:'📚',assign:'📝',break:'☕',other:'📌'};
+function addSlot(){const title=document.getElementById('slotTitle').value.trim();if(!title)return;S.schedule.push({id:Date.now(),time:document.getElementById('slotTime').value,title,goal:document.getElementById('slotGoal').value,note:document.getElementById('slotNote').value});S.schedule.sort((a,b)=>a.time.localeCompare(b.time));document.getElementById('slotTitle').value='';document.getElementById('slotNote').value='';save();renderSchedule();}
+function deleteSlot(id){S.schedule=S.schedule.filter(s=>s.id!==id);save();renderSchedule();}
+function clearSched(){if(confirm('Clear all schedule?')){S.schedule=[];save();renderSchedule();}}
+function renderSchedule(){
+  const fmtT=t=>{const[h,m]=t.split(':').map(Number);return`${h%12||12}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`;};
+  document.getElementById('schedList').innerHTML=S.schedule.length?S.schedule.map(s=>`<div class="slot"><div class="slot-time">${fmtT(s.time)}</div><div class="slot-body ${slotCls[s.goal]||'sl-other'}"><button class="s-del" onclick="deleteSlot(${s.id})">✕</button><div class="s-title">${slotEmoji[s.goal]||'📌'} ${s.title}</div>${s.note?`<div class="s-note">${s.note}</div>`:''}</div></div>`).join(''):'<div class="empty">No schedule yet. Add blocks above or use a template!</div>';
+}
+const SCHEDS={
+  balanced:[
+    {time:'06:00',title:'Morning Exercise & Freshen Up',goal:'break',note:''},
+    {time:'07:00',title:'BPSC TRE — Child Development & Pedagogy',goal:'bpsc',note:'2 hours focused study'},
+    {time:'09:00',title:'UGC NET — Paper I Concepts',goal:'net',note:'Teaching Aptitude / Research'},
+    {time:'10:30',title:'Short Break',goal:'break',note:''},
+    {time:'11:00',title:'Semester Subject Reading',goal:'sem',note:'Read + Make short notes'},
+    {time:'13:00',title:'Lunch Break',goal:'break',note:'Rest your mind'},
+    {time:'14:00',title:'Dissertation — Writing / Research',goal:'diss',note:'Chapter drafting or literature'},
+    {time:'16:00',title:'Assignment Work',goal:'assign',note:'Focus on nearest deadline'},
+    {time:'18:00',title:'BPSC — MCQ Practice',goal:'bpsc',note:'Solve 50 questions'},
+    {time:'19:00',title:'Dinner & Rest',goal:'break',note:''},
+    {time:'20:00',title:'NET Paper II — Education Topic',goal:'net',note:''},
+    {time:'21:30',title:'Daily Review & Plan Tomorrow',goal:'other',note:'Check progress, set tasks'},
+  ],
+  bpsc:[
+    {time:'06:00',title:'Morning Revision — Previous Day Notes',goal:'bpsc',note:''},
+    {time:'07:30',title:'BPSC — Child Development (Piaget, Vygotsky)',goal:'bpsc',note:''},
+    {time:'09:30',title:'BPSC — Pedagogy & Teaching Methods',goal:'bpsc',note:''},
+    {time:'11:00',title:'Break',goal:'break',note:''},
+    {time:'11:30',title:'BPSC — Full Mock Test (Timed)',goal:'bpsc',note:'90 min timed test'},
+    {time:'13:00',title:'Lunch',goal:'break',note:''},
+    {time:'14:00',title:'BPSC — Error Analysis & Corrections',goal:'bpsc',note:'Revise weak areas'},
+    {time:'15:30',title:'Assignment (1 hour)',goal:'assign',note:''},
+    {time:'17:00',title:'BPSC — NEP 2020 & Education Policy',goal:'bpsc',note:''},
+    {time:'19:00',title:'Dinner',goal:'break',note:''},
+    {time:'20:00',title:'BPSC — Revision Flashcards',goal:'bpsc',note:''},
+  ],
+  net:[
+    {time:'07:00',title:'NET Paper I — Teaching Aptitude',goal:'net',note:''},
+    {time:'09:00',title:'NET Paper I — Research Methods & Stats',goal:'net',note:''},
+    {time:'11:00',title:'Break',goal:'break',note:''},
+    {time:'11:30',title:'NET Paper II — Curriculum Theory',goal:'net',note:''},
+    {time:'13:00',title:'Lunch',goal:'break',note:''},
+    {time:'14:00',title:'NET Paper II — Educational Psychology',goal:'net',note:''},
+    {time:'16:00',title:'NET — Previous Year Papers Practice',goal:'net',note:'Dec 2023, June 2023'},
+    {time:'18:00',title:'Dissertation Work (1 hour)',goal:'diss',note:''},
+    {time:'20:00',title:'NET — Revision & Key Points Summary',goal:'net',note:''},
+  ],
+  diss:[
+    {time:'07:00',title:'Literature Search — ERIC / JSTOR / Google Scholar',goal:'diss',note:''},
+    {time:'09:00',title:'Reading & Annotating Research Papers',goal:'diss',note:''},
+    {time:'11:00',title:'Break',goal:'break',note:''},
+    {time:'11:30',title:'Writing — Chapter Draft',goal:'diss',note:'500–1000 words target'},
+    {time:'13:00',title:'Lunch',goal:'break',note:''},
+    {time:'14:00',title:'Data Collection / Analysis',goal:'diss',note:'SPSS or Thematic Analysis'},
+    {time:'16:00',title:'Guide Meeting Preparation / Notes',goal:'diss',note:''},
+    {time:'17:00',title:'BPSC Quick Revision',goal:'bpsc',note:''},
+    {time:'19:00',title:'Dinner',goal:'break',note:''},
+    {time:'20:00',title:'Dissertation Editing & APA Referencing',goal:'diss',note:''},
+  ],
+  exam:[
+    {time:'05:30',title:'Early Morning — High Priority Revision',goal:'sem',note:'Best focus time'},
+    {time:'08:00',title:'Semester — Unit 1 & 2 Revision',goal:'sem',note:''},
+    {time:'10:00',title:'Previous Year Question Practice',goal:'sem',note:''},
+    {time:'12:00',title:'Break',goal:'break',note:''},
+    {time:'13:00',title:'Lunch',goal:'break',note:''},
+    {time:'14:00',title:'Semester — Unit 3 & 4',goal:'sem',note:''},
+    {time:'16:00',title:'Assignment Submission Prep',goal:'assign',note:''},
+    {time:'18:00',title:'BPSC Quick Practice',goal:'bpsc',note:'30 MCQs'},
+    {time:'20:00',title:'Final Revision & Sleep Early',goal:'sem',note:'Rest is important!'},
+  ],
+};
+function loadSched(k){S.schedule=SCHEDS[k].map((s,i)=>({...s,id:Date.now()+i}));save();renderSchedule();}
+
+// ── CALENDAR ──────────────────────────────────────────
+let calY=new Date().getFullYear(), calM=new Date().getMonth();
+function renderCalendar(){
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calLabel').textContent=months[calM]+' '+calY;
+  document.getElementById('calDN').innerHTML=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dn">${d}</div>`).join('');
+  const today=new Date(), fd=new Date(calY,calM,1).getDay(), dim=new Date(calY,calM+1,0).getDate(), pd=new Date(calY,calM,0).getDate();
+  const tagged=new Set([...S.tasks.map(t=>t.due),...S.milestones.map(m=>m.date),...S.assignments.map(a=>a.due),...S.semExams.map(e=>e.date)].filter(Boolean));
+  let h='';
+  for(let i=0;i<fd;i++) h+=`<div class="cal-d other">${pd-fd+i+1}</div>`;
+  for(let d=1;d<=dim;d++){const ds=`${calY}-${String(calM+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const iT=d===today.getDate()&&calM===today.getMonth()&&calY===today.getFullYear();h+=`<div class="cal-d ${iT?'today':''} ${tagged.has(ds)?'has-task':''}">${d}</div>`;}
+  document.getElementById('calG').innerHTML=h;
+}
+function calPrev(){calM--;if(calM<0){calM=11;calY--;}renderCalendar();}
+function calNext(){calM++;if(calM>11){calM=0;calY++;}renderCalendar();}
+</script>
+</body>
+</html>
